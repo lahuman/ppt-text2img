@@ -4,13 +4,17 @@ PowerPoint의 텍스트가 포함된 도형을 PNG로 바꿔, 다른 PC에서 �
 
 ## 버전과 다운로드
 
-**[v1.4.1 정식 출시](https://github.com/lahuman/ppt-text2img/releases/tag/1.4.1)** · Windows x64 · Microsoft PowerPoint 필요
+**[v1.5 정식 출시](https://github.com/lahuman/ppt-text2img/releases/tag/1.5)** · Windows x64 · Microsoft PowerPoint 필요
 
-[Windows 설치 프로그램](https://github.com/lahuman/ppt-text2img/releases/download/1.4.1/ppt-txt2img_v1.4.1.exe) · [포터블 실행 파일](https://github.com/lahuman/ppt-text2img/releases/download/1.4.1/ppt-txt2img-portable_v1.4.1.exe) · [SHA-256 체크섬](https://github.com/lahuman/ppt-text2img/releases/download/1.4.1/SHA256SUMS.txt)
+[Windows 설치 프로그램](https://github.com/lahuman/ppt-text2img/releases/download/1.5/ppt-txt2img_v1.5.exe) · [포터블 실행 파일](https://github.com/lahuman/ppt-text2img/releases/download/1.5/ppt-txt2img-portable_v1.5.exe) · [SHA-256 체크섬](https://github.com/lahuman/ppt-text2img/releases/download/1.5/SHA256SUMS.txt)
 
 - [소개 페이지](https://lahuman.github.io/ppt-text2img) / [페이지 소스](docs/index.html)
 - [릴리즈 노트](RELEASE_NOTES.md)
 - [릴리즈 절차](docs/RELEASING.md)
+
+## v1.5 변경 사항
+
+파일 선택부터 결과 열기까지 한 화면에서 진행합니다. 작은 창에서도 스크롤할 수 있으며, 일부 도형이 변환되지 않으면 확인 안내가 표시됩니다.
 
 ## v1.4.1 변경 사항
 
@@ -45,11 +49,11 @@ PowerPoint의 텍스트가 포함된 도형을 PNG로 바꿔, 다른 PC에서 �
 
 ### 실제 실행 화면
 
-새 P 아이콘을 적용한 v1.2 Windows 포터블 실행 파일의 시작 화면입니다. 이미지를 선택하면 원본 크기로 볼 수 있습니다.
+v1.5 Windows 앱의 시작 화면입니다. 이미지를 선택하면 원본 크기로 볼 수 있습니다.
 
 | 한국어 | English |
 | --- | --- |
-| [![한국어 시작 화면](docs/v1.2-ko.png)](docs/v1.2-ko.png) | [![English start screen](docs/v1.2-en.png)](docs/v1.2-en.png) |
+| [![한국어 시작 화면](docs/v1.5-ko.png)](docs/v1.5-ko.png) | [![English start screen](docs/v1.5-en.png)](docs/v1.5-en.png) |
 
 
 ## 실행 조건과 지원 범위
@@ -139,12 +143,12 @@ $env:RUN_UI_TESTS = "1"
 .\scripts\build-release.ps1 -Installer -InnoCompiler "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 ```
 
-결과는 `build/release-v1.4.1/`에 생성됩니다.
+결과는 `build/release-v1.5/`에 생성됩니다.
 
 | 파일 | 용도 |
 | --- | --- |
-| `ppt-txt2img-portable_v1.4.1.exe` | 설치 없이 실행하는 앱 · PowerPoint는 필요 |
-| `ppt-txt2img_v1.4.1.exe` | Inno Setup 설치 프로그램 · `-Installer` 사용 시 생성 |
+| `ppt-txt2img-portable_v1.5.exe` | 설치 없이 실행하는 앱 · PowerPoint는 필요 |
+| `ppt-txt2img_v1.5.exe` | Inno Setup 설치 프로그램 · `-Installer` 사용 시 생성 |
 | `SHA256SUMS.txt` | 해당 빌드 산출물의 SHA-256 체크섬 |
 
 저장소의 `Output/ppt-txt2img.exe`는 이전 배포 파일입니다. 새 릴리즈에는 빌드 스크립트가 생성한 파일을 사용하세요. 실행 파일은 Git 커밋 대신 GitHub Release 첨부 파일로 배포합니다.

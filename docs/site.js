@@ -1,5 +1,5 @@
 /* Set published to true only after tag 1.5 and both release assets are public. */
-const release = Object.freeze({ version: "1.5", published: false, stableVersion: "1.4.1" });
+const release = Object.freeze({ version: "1.5", published: true, stableVersion: "1.5" });
 
 (() => {
   "use strict";
@@ -12,7 +12,7 @@ const release = Object.freeze({ version: "1.5", published: false, stableVersion:
     heroLead: "Text in the copy looks the same on PCs without the original fonts. You can still edit the original file.",
     heroCta: "Download v1.5 <span aria-hidden='true'>↗</span>",
     compatibility: "Windows 10 / 11 · Microsoft PowerPoint required",
-    previewCaption: "v1.2 Windows portable app. Click to view the full-size screenshot.",
+    previewCaption: "v1.5 Windows app. Click to view the full-size screenshot.",
     releaseTitle: "Conversion features",
     feature1Title: "File path and progress",
     feature1Body: "Check the file path before starting. The app shows progress as a percentage. In a small window, scroll to see the controls.",
