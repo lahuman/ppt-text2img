@@ -151,6 +151,25 @@ nav a:hover,.text-link:hover {
   align-items:center;
   gap:8px;
 }
+.hero-meta {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.award {
+  padding:5px 12px;
+  border:1px solid #efd498;
+  border-radius:20px;
+  background:#fff7df;
+  color:#774500;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:normal;
+}
+.award:hover {
+  text-decoration:underline;
+}
 .live-dot {
   width:7px;
   height:7px;
