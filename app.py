@@ -17,7 +17,7 @@ from conversion import (
     ungroup_all_shapes, ensure_runtime_requirements,
 )
 
-APP_VERSION = "1.4.1"
+APP_VERSION = "1.5"
 
 class RoundedPanel(tk.Canvas):
     """Rounded surface containing regular, keyboard-accessible Tk widgets."""
@@ -89,8 +89,8 @@ class FontChoiceDialog(simpledialog.Dialog):
 
 
 class App:
-    WINDOW_WIDTH = 1000
-    BASE_WINDOW_HEIGHT = 730
+    WINDOW_WIDTH = 740
+    BASE_WINDOW_HEIGHT = 620
     BG_COLOR = "#F5F7FB"
     CARD_COLOR = "#FFFFFF"
     BORDER_COLOR = "#E2E8F1"
@@ -98,11 +98,9 @@ class App:
     PRIMARY_DARK = "#4147C7"
     TEXT_COLOR = "#182238"
     MUTED_COLOR = "#69758A"
-    WARNING_BG = "#FFF8E9"
     WARNING_TEXT = "#85621C"
     SUCCESS_COLOR = "#18856B"
     ERROR_COLOR = "#C84051"
-    SIDEBAR_COLOR = "#151E33"
 
     def __init__(self, root):
         self.root = root
@@ -111,7 +109,7 @@ class App:
         self.lang_code = "ko"
         self.selected_file = ""
         self.is_converting = False
-        self.result_event = None
+        self.result = None
         self.saving = False
         self.worker_thread = None
         self.cancel_event = threading.Event()
@@ -119,7 +117,7 @@ class App:
         self.ui_event_queue = queue.Queue()
         self.status_key = "status_ready"
         self.root.geometry(f"{self.WINDOW_WIDTH}x{self.BASE_WINDOW_HEIGHT}")
-        self.root.minsize(940, 650)
+        self.root.minsize(560, 420)
         self.root.resizable(True, True)
         self.root.configure(bg=self.BG_COLOR)
         self.root.option_add("*Font", ("Malgun Gothic", 10))
@@ -148,39 +146,6 @@ class App:
                         darkcolor=self.PRIMARY_COLOR)
         self.progress_style = style
 
-        self.sidebar = tk.Frame(root, bg=self.SIDEBAR_COLOR, width=254, padx=26, pady=30)
-        self.sidebar.pack(side="left", fill="y")
-        self.sidebar.pack_propagate(False)
-        brand = tk.Frame(self.sidebar, bg=self.SIDEBAR_COLOR)
-        brand.pack(fill="x")
-        tk.Label(brand, text="P", font=("Segoe UI", 15, "bold"), bg=self.PRIMARY_COLOR,
-                 fg="white", padx=10, pady=3).pack(side="left")
-        tk.Label(brand, text="PPT / PIXEL", bg=self.SIDEBAR_COLOR, fg="#F3F5FF",
-                 font=("Segoe UI", 11, "bold"), padx=12).pack(side="left")
-        tk.Label(self.sidebar, text="Aa", bg=self.SIDEBAR_COLOR, fg="#E1E3FF",
-                 font=("Segoe UI", 74, "bold"), anchor="w").pack(fill="x", pady=(42, 0))
-        tk.Label(self.sidebar, text="TEXT   →   PNG", bg=self.SIDEBAR_COLOR,
-                 fg="#A4A9FF", font=("Segoe UI", 10, "bold"), anchor="w").pack(fill="x")
-        self.lbl_side_title = tk.Label(self.sidebar, bg=self.SIDEBAR_COLOR, fg="white",
-                                      font=("Malgun Gothic", 15, "bold"), justify="left", anchor="w")
-        self.lbl_side_title.pack(fill="x", pady=(28, 10))
-        self.lbl_side_body = tk.Label(self.sidebar, bg=self.SIDEBAR_COLOR, fg="#9DA9C1",
-                                     font=("Malgun Gothic", 9), justify="left", anchor="w", wraplength=200)
-        self.lbl_side_body.pack(fill="x")
-        tk.Frame(self.sidebar, bg="#2A344B", height=1).pack(fill="x", pady=28)
-        self.step_labels = []
-        for number in (1, 2, 3):
-            row = tk.Frame(self.sidebar, bg=self.SIDEBAR_COLOR)
-            row.pack(fill="x", pady=7)
-            tk.Label(row, text=f"0{number}", bg=self.SIDEBAR_COLOR, fg="#8D95BD",
-                     font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 12))
-            label = tk.Label(row, bg=self.SIDEBAR_COLOR, fg="#CBD2E2", font=("Malgun Gothic", 9))
-            label.pack(side="left")
-            self.step_labels.append(label)
-        self.lbl_local = tk.Label(self.sidebar, bg=self.SIDEBAR_COLOR, fg="#9DA9C1",
-                                 font=("Malgun Gothic", 9), anchor="w")
-        self.lbl_local.pack(side="bottom", fill="x")
-
         workspace = tk.Frame(root, bg=self.BG_COLOR)
         workspace.pack(side="right", fill="both", expand=True)
         workspace.rowconfigure(0, weight=1)
@@ -197,9 +162,8 @@ class App:
         self.root.bind("<MouseWheel>", self.scroll_content)
         toolbar = tk.Frame(self.container, bg=self.BG_COLOR)
         toolbar.pack(fill="x")
-        self.lbl_workspace = tk.Label(toolbar, bg=self.BG_COLOR, fg=self.MUTED_COLOR,
-                                     font=("Malgun Gothic", 9, "bold"))
-        self.lbl_workspace.pack(side="left")
+        tk.Label(toolbar, text="PPT / PIXEL", bg=self.BG_COLOR, fg=self.PRIMARY_COLOR,
+                 font=("Segoe UI", 11, "bold")).pack(side="left")
         self.cmb_lang = ttk.Combobox(toolbar, state="readonly", width=9,
                                     values=["한국어", "English"], style="Language.TCombobox")
         self.cmb_lang.current(0)
@@ -207,10 +171,10 @@ class App:
         self.cmb_lang.pack(side="right")
         self.lbl_title = tk.Label(self.container, bg=self.BG_COLOR, fg=self.TEXT_COLOR,
                                  font=("Malgun Gothic", 25, "bold"), anchor="w", justify="left")
-        self.lbl_title.pack(fill="x", pady=(20, 8))
+        self.lbl_title.pack(fill="x", pady=(8, 4))
         self.lbl_subtitle = tk.Label(self.container, bg=self.BG_COLOR, fg=self.MUTED_COLOR,
                                     font=("Malgun Gothic", 10), anchor="w", justify="left", wraplength=600)
-        self.lbl_subtitle.pack(fill="x", pady=(0, 20))
+        self.lbl_subtitle.pack(fill="x", pady=(0, 12))
 
         self.file_panel = RoundedPanel(self.container, self.BG_COLOR, self.CARD_COLOR, self.BORDER_COLOR)
         self.file_panel.pack(fill="x")
@@ -228,12 +192,10 @@ class App:
         self.lbl_formats.pack(fill="x", pady=(3, 0))
         self.lbl_file_value = tk.Label(self.file_panel.body, bg=self.CARD_COLOR, fg=self.MUTED_COLOR,
                                       font=("Malgun Gothic", 9), anchor="w", justify="left", wraplength=550)
-        self.lbl_file_value.pack(fill="x", pady=(14, 12))
         self.btn_select = ttk.Button(self.file_panel.body, command=self.select_file, style="Secondary.TButton")
-        self.btn_select.pack(anchor="w")
+        self.btn_select.pack(fill="x", pady=(14, 0))
 
         self.progress_panel = RoundedPanel(self.container, self.BG_COLOR, self.CARD_COLOR, self.BORDER_COLOR)
-        self.progress_panel.pack(fill="x", pady=(12, 0))
         progress_header = tk.Frame(self.progress_panel.body, bg=self.CARD_COLOR)
         progress_header.pack(fill="x")
         self.lbl_progress_title = tk.Label(progress_header, bg=self.CARD_COLOR, fg=self.TEXT_COLOR,
@@ -255,19 +217,11 @@ class App:
         self.btn_report = ttk.Button(self.result_actions, style="Secondary.TButton")
         self.warning_frame = tk.Frame(self.container, bg=self.BG_COLOR)
         self.warning_frame.pack(fill="x", pady=(16, 16))
-        info = tk.Canvas(self.warning_frame, width=20, height=20, bg=self.BG_COLOR,
-                         highlightthickness=0)
-        info.pack(side="left", anchor="n", padx=(0, 8))
-        info.create_oval(2, 2, 18, 18, outline=self.PRIMARY_COLOR)
-        info.create_oval(9, 6, 11, 8, fill=self.PRIMARY_COLOR, outline="")
-        info.create_line(10, 10, 10, 14, fill=self.PRIMARY_COLOR, width=2)
         self.lbl_warning_body = tk.Label(self.warning_frame, bg=self.BG_COLOR, fg=self.MUTED_COLOR,
                                         font=("Malgun Gothic", 9), justify="left", anchor="w", wraplength=550)
         self.lbl_warning_body.pack(side="left", fill="x", expand=True)
         self.btn_convert = ttk.Button(self.container, command=self.start_conversion, style="Primary.TButton")
-        self.btn_convert.pack(fill="x")
         self.btn_cancel = ttk.Button(self.container, command=self.request_cancel, style="Secondary.TButton")
-        self.btn_cancel.pack(fill="x", pady=(6, 0))
         self.lbl_elapsed = tk.Label(self.container, bg=self.BG_COLOR, fg=self.MUTED_COLOR)
         self.lbl_elapsed.pack(fill="x")
         self.lbl_output_hint = tk.Label(self.container, bg=self.BG_COLOR, fg=self.MUTED_COLOR,
@@ -283,7 +237,7 @@ class App:
 
     def on_resize(self, event):
         if event.widget is self.root:
-            width = max(400, event.width - 254 - 68)
+            width = max(400, event.width - 68)
             for label in (self.lbl_subtitle, self.lbl_file_value, self.lbl_status, self.lbl_warning_body):
                 label.configure(wraplength=width - 44)
 
@@ -292,8 +246,7 @@ class App:
         self.content_canvas.itemconfigure(self.content_id, width=width)
         required = self.container.winfo_reqheight()
         available = self.content_canvas.winfo_height()
-        self.content_canvas.itemconfigure(self.content_id, height=max(required, available))
-        self.content_canvas.configure(scrollregion=(0, 0, width, max(required, available)))
+        self.content_canvas.configure(scrollregion=(0, 0, width, required))
         if required > available:
             self.scrollbar.grid()
         else:
@@ -319,25 +272,19 @@ class App:
     def apply_language(self):
         self.root.title(self.tr("app_title"))
         for label, key in ((self.lbl_title, "main_title"), (self.lbl_subtitle, "subtitle"),
-                           (self.lbl_workspace, "workspace"), (self.lbl_side_title, "side_title"),
-                           (self.lbl_side_body, "side_body"), (self.lbl_local, "local_note"),
                            (self.lbl_formats, "file_formats"), (self.lbl_output_hint, "output_hint"),
-                           (self.lbl_warning_body, "compact_warning"),
                            (self.lbl_progress_title, "progress_title"),
                            (self.lbl_requirements, "requirements")):
             label.config(text=self.tr(key))
         self.lbl_requirements.config(text=f'{self.tr("requirements")} · v{APP_VERSION}')
-        for label, key in zip(self.step_labels, ("step_select", "step_convert", "step_save")):
-            label.config(text=self.tr(key))
         self.btn_convert.config(text=self.tr("btn_convert"))
         self.btn_cancel.config(text=self.tr("btn_cancel"), state="disabled")
         self.update_selected_file_label()
         if self.status_key in ("status_ready", "ready_hint", "selected_hint"):
             self.status_key = "selected_hint" if self.selected_file else "ready_hint"
         self.lbl_status.config(text=self.tr(self.status_key))
-        if self.result_event:
-            self.show_result(self.result_event)
-        self.fit_window_height()
+        if self.result:
+            self.show_result(self.result)
 
     def change_language(self, event=None):
         selected = self.cmb_lang.get()
@@ -354,17 +301,20 @@ class App:
 
     def update_selected_file_label(self):
         selected = bool(self.selected_file)
+        self.lbl_warning_body.config(text=self.tr("compact_warning" if selected and not self.result else "local_note"))
         self.lbl_file_title.config(text=self.tr("file_label" if selected else "file_heading"))
-        self.lbl_file_value.config(
-            text=self.format_display_path(self.selected_file, 110) if selected else self.tr("file_placeholder"),
-            fg=self.TEXT_COLOR if selected else self.MUTED_COLOR
-        )
-        self.btn_select.config(text=self.tr("file_change" if selected else "btn_select"))
+        if selected:
+            self.lbl_file_value.config(text=self.format_display_path(self.selected_file, 110))
+            self.lbl_file_value.pack(before=self.btn_select, fill="x", pady=(10, 0))
+        self.btn_select.config(text=self.tr("file_change" if selected else "btn_select"),
+                               style="Secondary.TButton" if selected else "Primary.TButton")
+        if not self.result and not self.is_converting:
+            self.progress_panel.pack_forget()
+            if selected:
+                self.btn_convert.pack(before=self.warning_frame, fill="x", pady=(12, 0))
+            else:
+                self.btn_convert.pack_forget()
         self.btn_convert.config(state="normal" if selected and not self.is_converting else "disabled")
-        self.fit_window_height()
-
-    def fit_window_height(self):
-        self.root.update_idletasks()
 
     def set_busy(self, busy):
         self.is_converting = busy
@@ -375,6 +325,8 @@ class App:
         self.cmb_lang.config(state="disabled" if busy else "readonly")
         if busy:
             self.file_panel.pack_forget()
+            self.progress_panel.pack(before=self.warning_frame, fill="x", pady=(12, 0))
+            self.btn_cancel.pack(before=self.warning_frame, fill="x", pady=(12, 0))
             self.btn_convert.pack_forget()
             self.lbl_progress_title.config(text=self.format_display_path(os.path.basename(self.selected_file), 52))
             self.lbl_warning_body.config(text=self.tr("minimize_hint"))
@@ -382,7 +334,8 @@ class App:
             self.progress_bar.stop()
             self.progress_bar.configure(mode="determinate")
             self.file_panel.pack(before=self.progress_panel, fill="x")
-            self.btn_convert.pack(before=self.btn_cancel, fill="x")
+            self.btn_cancel.pack_forget()
+            self.btn_convert.pack(before=self.warning_frame, fill="x", pady=(12, 0))
             self.lbl_progress_title.config(text=self.tr("progress_title"))
             self.lbl_warning_body.config(text=self.tr("compact_warning"))
         self.root.update_idletasks()
@@ -428,20 +381,13 @@ class App:
                 texts=texts,
                 cancel_event=self.cancel_event
             )
-            self.ui_event_queue.put({
-                "type": "done",
-                "state": result.state,
-                "output_path": result.output_path,
-                "converted_count": result.converted_count,
-                "issues": result.issues
-            })
+            self.ui_event_queue.put({"type": "done", "result": result})
         except ConversionCancelled:
             self.ui_event_queue.put({"type": "cancelled"})
         except UserVisibleError as exc:
             logging.warning("User visible error [%s]", exc.kind)
             self.ui_event_queue.put({
                 "type": "error",
-                "kind": exc.kind,
                 "title": exc.title,
                 "error": exc.message
             })
@@ -449,7 +395,6 @@ class App:
             logging.error("Conversion failed (%s)", type(exc).__name__)
             self.ui_event_queue.put({
                 "type": "error",
-                "kind": "generic",
                 "error": str(exc)
             })
 
@@ -484,8 +429,10 @@ class App:
             elif event_type == "done":
                 self.set_busy(False)
                 self.progress_bar["value"] = self.progress_bar["maximum"]
-                self.lbl_percent.config(text="100%" if event["state"] != "recovery_required" else "")
-                self.show_result(event)
+                self.lbl_percent.config(text="100%" if event["result"].state == "complete" else "")
+                self.btn_convert.pack_forget()
+                self.lbl_warning_body.config(text=self.tr("local_note"))
+                self.show_result(event["result"])
             elif event_type == "cancelled":
                 self.set_busy(False)
                 self.progress_bar["value"] = 0
@@ -527,23 +474,23 @@ class App:
             messagebox.showerror(self.tr("dialog_error_title"), self.tr("open_failed", path=path))
 
     def clear_result(self):
-        self.result_event = None
+        self.result = None
         self.btn_output.pack_forget()
         self.btn_report.pack_forget()
         self.lbl_elapsed.config(text="")
 
-    def show_result(self, event):
-        self.result_event = event
-        path = event["output_path"]
-        state = event["state"]
+    def show_result(self, result: ConversionResult):
+        self.result = result
+        path = result.output_path
+        state = result.state
         recovery = state == "recovery_required"
         self.status_key = {"complete": "status_done", "partial": "status_partial",
                            "recovery_required": "status_recovery_required"}[state]
-        warnings = sum(issue.get("stage") == "unsupported" for issue in event["issues"])
-        message = self.tr("result_counts", count=event["converted_count"], warnings=warnings,
-                          errors=len(event["issues"]) - warnings)
-        if recovery:
-            message = self.tr("status_recovery_required") + "\n" + message
+        warnings = sum(issue.get("stage") == "unsupported" for issue in result.issues)
+        message = self.tr("result_counts", count=result.converted_count, warnings=warnings,
+                          errors=len(result.issues) - warnings)
+        if state != "complete":
+            message = self.tr(self.status_key) + "\n" + message
         self.set_status(message, self.SUCCESS_COLOR if state == "complete" else self.WARNING_TEXT)
         target = os.path.dirname(path) if recovery else path
         self.btn_output.config(text=self.tr("open_recovery" if recovery else "open_result"),
@@ -551,12 +498,12 @@ class App:
         self.btn_output.pack(side="left", pady=(10, 0))
         self.btn_output.configure(style="Primary.TButton")
         self.btn_report.pack_forget()
-        if event["issues"]:
-            self.btn_report.config(text=self.tr("open_report"), command=lambda: self.save_report(event))
+        if result.issues:
+            self.btn_report.config(text=self.tr("open_report"), command=lambda: self.save_report(result))
             self.btn_report.pack(side="left", padx=8, pady=(10, 0))
 
-    def save_report(self, event):
-        output = Path(event["output_path"])
+    def save_report(self, result: ConversionResult):
+        output = Path(result.output_path)
         path = filedialog.asksaveasfilename(parent=self.root, title=self.tr("open_report"),
                                             initialdir=str(output.parent), initialfile=output.stem + ".txt",
                                             defaultextension=".txt", filetypes=[("Text", "*.txt")])
@@ -566,7 +513,7 @@ class App:
             messagebox.showerror(self.tr("open_report"), self.tr("report_txt"), parent=self.root)
             return
         lines = [output.name, self.tr("report_hint"), ""]
-        for issue in event["issues"]:
+        for issue in result.issues:
             stage = issue.get("stage", "")
             location = self.tr("report_document")
             if "slide" in issue:

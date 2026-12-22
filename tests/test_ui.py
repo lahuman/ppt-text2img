@@ -29,7 +29,7 @@ class InterfaceTests(unittest.TestCase):
             self.root.update()
             self.assertEqual(self.root.title(), app.LANG[language]["app_title"])
             self.assertLessEqual(self.ui.lbl_file_value.winfo_reqheight(), 65)
-            for widget in (self.ui.lbl_title, self.ui.file_panel, self.ui.progress_panel,
+            for widget in (self.ui.lbl_title, self.ui.file_panel, self.ui.btn_select,
                            self.ui.btn_convert, self.ui.lbl_requirements):
                 self.assertGreater(widget.winfo_width(), 100)
                 self.assertLessEqual(widget.winfo_y() + widget.winfo_height(),
@@ -49,12 +49,37 @@ class InterfaceTests(unittest.TestCase):
         self.assertFalse(self.ui.btn_select.instate(["disabled"]))
 
     def test_small_window_keeps_actions_reachable_by_scrolling(self):
-        self.root.geometry("940x650")
+        self.root.geometry("560x420")
+        self.ui.cmb_lang.current(1)
+        self.ui.change_language()
+        self.ui.selected_file = "C:/slides/talk.pptx"
+        self.ui.update_selected_file_label()
         self.root.update()
+        self.assertTrue(self.ui.btn_convert.winfo_ismapped())
+        self.assertLessEqual(self.ui.btn_convert.winfo_y() + self.ui.btn_convert.winfo_height(),
+                             self.ui.content_canvas.winfo_height())
         self.assertTrue(self.ui.scrollbar.winfo_ismapped())
         self.ui.content_canvas.yview_moveto(1)
         self.root.update()
         self.assertGreater(self.ui.content_canvas.yview()[0], 0)
+
+    def test_scroll_tracks_content_changes_without_resizing(self):
+        self.ui.set_busy(True)
+        self.root.geometry("1100x850")
+        self.root.update()
+        initial = self.ui.lbl_status.cget("text")
+        canvas = self.ui.content_canvas
+        self.ui.lbl_status.config(text="Long status\n" * 30)
+        self.root.update()
+        self.assertTrue(self.ui.scrollbar.winfo_ismapped())
+        canvas.yview_moveto(1)
+        self.root.update()
+        self.assertAlmostEqual(canvas.canvasy(canvas.winfo_height()),
+                               self.ui.container.winfo_reqheight(), delta=1)
+        self.ui.lbl_status.config(text=initial)
+        self.root.update()
+        self.assertEqual(self.ui.scrollbar.winfo_ismapped(),
+                         self.ui.container.winfo_reqheight() > canvas.winfo_height())
 
     def test_cancel_request_keeps_busy_until_worker_finishes(self):
         self.assertTrue(self.ui.btn_cancel.instate(["disabled"]))
@@ -122,9 +147,9 @@ class InterfaceTests(unittest.TestCase):
             self.assertGreater(len(shapes), 2)
             self.assertLess(shapes[0][0], shapes[-1][0])
             self.assertIn(self.ui.tr("status_saving"), [msg for _, msg in samples])
-            self.assertEqual(self.ui.result_event["state"], "complete")
-            self.assertEqual(self.ui.result_event["converted_count"], 60)
-            output = self.ui.result_event["output_path"]
+            self.assertEqual(self.ui.result.state, "complete")
+            self.assertEqual(self.ui.result.converted_count, 60)
+            output = self.ui.result.output_path
             self.assertTrue(Path(output).is_file())
             with patch("app.os.startfile") as launch:
                 self.ui.btn_output.invoke()
