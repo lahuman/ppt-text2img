@@ -2,7 +2,7 @@
 
 PowerPoint의 텍스트가 포함된 도형을 PNG로 바꿔, 다른 PC에서 글꼴 차이로 발생하는 문제를 줄이는 Windows 데스크톱 도구입니다. 파일은 외부 서버에 업로드하지 않고 내 PC에서 처리합니다.
 
-🏆 [선봄 3위 입상](https://seonbom.com/b/ppt-pixel-turn-ppt-text-into-i-4ppik?f=win)
+🏆 [제1회 선봄 AI 박람회 우수상 · 575개 중 3위 (137표)](https://seonbom.com/r/ppt-pixel-turn-ppt-text-into-i-4ppik)
 
 ## 버전과 다운로드
 

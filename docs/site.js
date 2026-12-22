@@ -12,7 +12,7 @@ const release = Object.freeze({ version: "1.5", published: true, stableVersion: 
     heroLead: "Text in the copy looks the same on PCs without the original fonts. You can still edit the original file.",
     heroCta: "Download v1.5 <span aria-hidden='true'>↗</span>",
     compatibility: "Windows 10 / 11 · Microsoft PowerPoint required",
-    award: "🏆 3rd place on Seonbom",
+    award: "🏆 1st Seonbom AI Expo · Excellence Award · 3rd of 575 (137 votes)",
     previewCaption: "v1.5 Windows app. Click to view the full-size screenshot.",
     releaseTitle: "Conversion features",
     feature1Title: "File path and progress",
